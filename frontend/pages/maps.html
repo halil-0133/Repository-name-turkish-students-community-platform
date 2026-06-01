@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Maps - Turkish Students Community Platform</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/bettermode.css">
+    <link rel="stylesheet" href="../css/maps.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.locatecontrol/dist/L.Control.Locate.min.css">
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/leaflet.locatecontrol/dist/L.Control.Locate.min.js"></script>
+</head>
+<body>
+    <nav class="navbar navbar--bettermode">
+        <div class="nav-container">
+            <a href="/" class="site-title"><span class="site-logo-mark">PSN</span> Poland Student Network</a>
+            <button type="button" class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false"><i class="fas fa-bars"></i></button>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="/" class="nav-link">Home</a></li>
+                <li><a href="/about" class="nav-link">About</a></li>
+                <li><a href="/events" class="nav-link">Events</a></li>
+                <li><a href="/maps" class="nav-link active">Maps</a></li>
+                <li><a href="/login" class="nav-link">Log in</a></li>
+                <li><a href="/register" class="btn btn-primary btn-nav-cta">Get started</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <section class="page-hero page-hero--bm">
+        <div class="container page-hero__inner">
+            <h1>Interactive maps</h1>
+            <p>Universities, libraries, housing, and student hubs across Poland.</p>
+        </div>
+    </section>
+
+    <main class="container page-content">
+        <div class="section-header">
+            <h2>Explore Polish cities</h2>
+            <p>Click markers for details about each location.</p>
+        </div>
+        <div class="map-container" id="studentMap" style="height: 420px;"></div>
+
+        <div class="section-header mt-3">
+            <h2>Place categories</h2>
+        </div>
+        <div class="info-grid">
+            <article class="info-card">
+                <div class="info-card__icon"><i class="fas fa-university"></i></div>
+                <h3>Universities</h3>
+                <p>Major campuses and facilities for international students.</p>
+            </article>
+            <article class="info-card">
+                <div class="info-card__icon"><i class="fas fa-building"></i></div>
+                <h3>Dormitories</h3>
+                <p>Student housing and accommodation options.</p>
+            </article>
+            <article class="info-card">
+                <div class="info-card__icon"><i class="fas fa-book"></i></div>
+                <h3>Libraries</h3>
+                <p>Study spaces and academic resources.</p>
+            </article>
+            <article class="info-card">
+                <div class="info-card__icon"><i class="fas fa-mug-hot"></i></div>
+                <h3>Student hubs</h3>
+                <p>Cafes and hangout spots popular with students.</p>
+            </article>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container footer-inner">
+            <p class="footer-copy">&copy; 2024 Turkish Students Community Platform</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const map = L.map('studentMap', {
+                center: [52.2297, 21.0122],
+                zoom: 6,
+                zoomControl: true,
+                scrollWheelZoom: true
+            });
+
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                maxZoom: 19,
+                attribution: '&copy; OpenStreetMap contributors'
+            }).addTo(map);
+
+            function createCustomIcon(type) {
+                const colors = {
+                    University: '#2563eb',
+                    Dormitory: '#059669',
+                    Library: '#d97706',
+                    Cafe: '#64748b'
+                };
+                return L.divIcon({
+                    className: 'custom-marker',
+                    html: `<div style="background-color:${colors[type] || '#64748b'};width:12px;height:12px;border-radius:50%;border:2px solid white;box-shadow:0 1px 4px rgba(0,0,0,0.2);"></div>`,
+                    iconSize: [16, 16],
+                    iconAnchor: [8, 8]
+                });
+            }
+
+            const places = [
+                { name: 'University of Warsaw', lat: 52.2394, lng: 21.0159, type: 'University', description: 'One of Poland\'s largest universities.' },
+                { name: 'Jagiellonian University', lat: 50.0614, lng: 19.9366, type: 'University', description: 'The oldest university in Poland.' },
+                { name: 'Warsaw Student Dormitory', lat: 52.2280, lng: 21.0080, type: 'Dormitory', description: 'Modern student housing with amenities.' },
+                { name: 'Krakow University Library', lat: 50.0647, lng: 19.9450, type: 'Library', description: 'Academic library with research resources.' },
+                { name: 'Student Cafe & Study Space', lat: 52.2300, lng: 21.0100, type: 'Cafe', description: 'Popular student hangout with WiFi.' }
+            ];
+
+            places.forEach(function(place) {
+                L.marker([place.lat, place.lng], { icon: createCustomIcon(place.type) })
+                    .addTo(map)
+                    .bindPopup(`
+                        <div class="event-popup">
+                            <h4>${place.name}</h4>
+                            <p><strong>Type:</strong> ${place.type}</p>
+                            <p>${place.description}</p>
+                            <div class="popup-actions">
+                                <a href="/events" class="btn btn-primary btn-sm">View events</a>
+                            </div>
+                        </div>
+                    `, { maxWidth: 300 });
+            });
+
+            if (L.control.locate) {
+                L.control.locate({
+                    position: 'bottomright',
+                    strings: { title: 'Show my location' },
+                    showPopup: false
+                }).addTo(map);
+            }
+
+            L.control.scale().addTo(map);
+
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(function(position) {
+                    const lat = position.coords.latitude;
+                    const lng = position.coords.longitude;
+                    map.setView([lat, lng], 13);
+                    L.marker([lat, lng]).addTo(map).bindPopup('You are here').openPopup();
+                });
+            }
+        });
+    </script>
+    <script src="../js/utils.js"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/interactions.js"></script>
+</body>
+</html>

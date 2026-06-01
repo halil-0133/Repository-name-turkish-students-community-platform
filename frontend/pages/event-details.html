@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Event Details - Turkish Students Community Platform</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/bettermode.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</head>
+<body>
+    <nav class="navbar navbar--bettermode">
+        <div class="nav-container">
+            <a href="/" class="site-title"><span class="site-logo-mark">PSN</span> Poland Student Network</a>
+            <button type="button" class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false">
+                <i class="fas fa-bars"></i>
+            </button>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="/" class="nav-link">Home</a></li>
+                <li><a href="/about" class="nav-link">About</a></li>
+                <li><a href="/events" class="nav-link">Events</a></li>
+                <li><a href="/create-event" class="nav-link">Create Event</a></li>
+                <li><a href="/admin" class="nav-link">Admin</a></li>
+                <li><a href="/login" class="nav-link">Log in</a></li>
+                <li><a href="/register" class="btn btn-primary btn-nav-cta">Get started</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="container page-content">
+        <div id="loadingSpinner" class="text-center">
+            <div class="spinner"></div>
+            <p class="mt-2">Loading event...</p>
+        </div>
+
+        <div id="eventContent" class="d-none">
+            <div class="event-detail-header">
+                <div class="event-detail-meta">
+                    <span class="event-category" id="eventCategory"></span>
+                    <span class="event-date" id="eventDate"></span>
+                    <span class="participant-count" id="participantCount"></span>
+                </div>
+                <h1 id="eventTitle"></h1>
+                <p class="event-detail-description" id="eventDescription"></p>
+                <p><i class="fas fa-location-dot"></i> <strong id="eventLocation"></strong></p>
+            </div>
+
+            <div class="action-bar">
+                <button type="button" id="joinButton" class="btn btn-success d-none">Join event</button>
+                <button type="button" id="leaveButton" class="btn btn-danger d-none">Leave event</button>
+                <a href="/events" class="btn btn-outline">Back to events</a>
+            </div>
+
+            <div class="event-details-grid">
+                <div class="card">
+                    <div class="card-header"><h3>Location</h3></div>
+                    <div class="card-body">
+                        <div id="eventMap" class="map-container"></div>
+                        <p class="mt-2"><strong>Address:</strong> <span id="eventAddress"></span></p>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header d-flex justify-between align-center">
+                        <h3>Participants</h3>
+                        <span class="participant-count" id="participantCountHeader"></span>
+                    </div>
+                    <div class="card-body">
+                        <div id="participantsList"></div>
+                        <div id="noParticipants" class="empty-state d-none">
+                            <p>No participants yet. Be the first to join.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header"><h3>Event organizer</h3></div>
+                <div class="card-body">
+                    <div class="creator-profile">
+                        <div class="profile-avatar" id="creatorAvatar"></div>
+                        <div>
+                            <h4 id="creatorName"></h4>
+                            <p class="mb-0"><i class="fas fa-graduation-cap"></i> <span id="creatorUniversity"></span></p>
+                            <p class="mb-0"><i class="fas fa-location-dot"></i> <span id="creatorCity"></span></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="errorMessage" class="empty-state d-none">
+            <h2>Event not found</h2>
+            <p>This event may have been removed or the link is invalid.</p>
+            <a href="/events" class="btn btn-primary">Browse events</a>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container footer-inner">
+            <p class="footer-copy">&copy; 2024 Turkish Students Community Platform</p>
+        </div>
+    </footer>
+
+    <script src="../js/utils.js"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/maps.js"></script>
+    <script src="../js/events.js"></script>
+    <script src="../js/interactions.js"></script>
+    <script>
+        let currentEvent = null;
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            const eventId = getEventIdFromUrl();
+            if (!eventId) {
+                showError();
+                return;
+            }
+            await loadEventDetails(eventId);
+        });
+
+        function getEventIdFromUrl() {
+            const parts = window.location.pathname.split('/');
+            return parts[parts.length - 1];
+        }
+
+        async function loadEventDetails(eventId) {
+            try {
+                showLoading();
+                const event = await Events.getEventById(eventId);
+                currentEvent = event;
+                renderEventDetails(event);
+                setupEventMap(event);
+                setupActionButtons(event);
+                hideLoading();
+                showContent();
+            } catch (error) {
+                hideLoading();
+                showError();
+            }
+        }
+
+        function renderEventDetails(event) {
+            document.getElementById('eventTitle').textContent = event.title;
+            document.getElementById('eventDescription').textContent = event.description;
+            document.getElementById('eventDate').textContent = Utils.formatDate(event.date);
+            document.getElementById('eventLocation').textContent = event.location.name;
+            document.getElementById('eventAddress').textContent = event.location.address;
+
+            const categoryElement = document.getElementById('eventCategory');
+            categoryElement.textContent = Utils.getCategoryDisplayName(event.category);
+            categoryElement.className = `event-category ${Utils.getCategoryClass(event.category)}`;
+
+            document.getElementById('participantCount').textContent = `${event.participantCount} / ${event.maxParticipants} participants`;
+            document.getElementById('participantCountHeader').textContent = `${event.participantCount} / ${event.maxParticipants}`;
+
+            document.getElementById('creatorName').textContent = event.creator.name;
+            document.getElementById('creatorUniversity').textContent = event.creator.university;
+            document.getElementById('creatorCity').textContent = event.creator.city || '—';
+            document.getElementById('creatorAvatar').textContent = event.creator.name.charAt(0).toUpperCase();
+
+            renderParticipants(event.participants);
+        }
+
+        function setupEventMap(event) {
+            if (!event.location || !event.location.coordinates) return;
+            const { lat, lng } = event.location.coordinates;
+            Maps.initMap('eventMap', { center: [lat, lng], zoom: 15 });
+            Maps.addMarker(lat, lng, event.title);
+        }
+
+        function setupActionButtons(event) {
+            const isAuthenticated = Utils.isAuthenticated();
+            const currentUser = Utils.getCurrentUser();
+            const isCreator = currentUser && event.creator._id === currentUser._id;
+            const isParticipant = (event.participants || []).some((p) => p.user && p.user._id === currentUser?._id);
+            const isFull = event.participantCount >= event.maxParticipants;
+            const isPast = new Date(event.date) <= new Date();
+
+            const joinButton = document.getElementById('joinButton');
+            const leaveButton = document.getElementById('leaveButton');
+            joinButton.classList.add('d-none');
+            leaveButton.classList.add('d-none');
+            joinButton.disabled = false;
+            joinButton.className = 'btn btn-success';
+
+            if (!isAuthenticated) {
+                joinButton.textContent = 'Sign in to join';
+                joinButton.className = 'btn btn-primary';
+                joinButton.onclick = () => Utils.navigateTo('/login');
+                joinButton.classList.remove('d-none');
+            } else if (isCreator) {
+                joinButton.textContent = 'Your event';
+                joinButton.className = 'btn btn-secondary';
+                joinButton.disabled = true;
+                joinButton.classList.remove('d-none');
+            } else if (isPast) {
+                joinButton.textContent = 'Event ended';
+                joinButton.className = 'btn btn-secondary';
+                joinButton.disabled = true;
+                joinButton.classList.remove('d-none');
+            } else if (isFull) {
+                joinButton.textContent = 'Event full';
+                joinButton.className = 'btn btn-warning';
+                joinButton.disabled = true;
+                joinButton.classList.remove('d-none');
+            } else if (isParticipant) {
+                leaveButton.onclick = handleLeaveEvent;
+                leaveButton.classList.remove('d-none');
+            } else {
+                joinButton.onclick = handleJoinEvent;
+                joinButton.classList.remove('d-none');
+            }
+        }
+
+        async function handleJoinEvent() {
+            const button = document.getElementById('joinButton');
+            const originalText = button.textContent;
+            try {
+                Utils.showLoading(button);
+                const response = await Utils.apiRequest(`/events/${currentEvent._id}/join`, { method: 'POST' });
+                currentEvent = response.event;
+                Utils.showAlert('Successfully joined the event!', 'success');
+                renderEventDetails(currentEvent);
+                setupActionButtons(currentEvent);
+            } catch (error) {
+                Utils.showAlert(error.message, 'error');
+            } finally {
+                Utils.hideLoading(button, originalText);
+            }
+        }
+
+        async function handleLeaveEvent() {
+            const button = document.getElementById('leaveButton');
+            const originalText = button.textContent;
+            try {
+                Utils.showLoading(button);
+                const response = await Utils.apiRequest(`/events/${currentEvent._id}/join`, { method: 'DELETE' });
+                currentEvent = response.event;
+                Utils.showAlert('You have left the event', 'info');
+                renderEventDetails(currentEvent);
+                setupActionButtons(currentEvent);
+            } catch (error) {
+                Utils.showAlert(error.message, 'error');
+            } finally {
+                Utils.hideLoading(button, originalText);
+            }
+        }
+
+        function renderParticipants(participants) {
+            const list = document.getElementById('participantsList');
+            const empty = document.getElementById('noParticipants');
+            if (!participants.length) {
+                list.innerHTML = '';
+                empty.classList.remove('d-none');
+                return;
+            }
+            empty.classList.add('d-none');
+            list.innerHTML = participants.map((participant) => `
+                <div class="participant-item">
+                    <div class="participant-avatar">${participant.user.name.charAt(0).toUpperCase()}</div>
+                    <div class="participant-info">
+                        <h4>${participant.user.name}</h4>
+                        <p>${participant.user.university}</p>
+                        <small>Joined ${Utils.formatRelativeTime(participant.joinedAt)}</small>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function showLoading() {
+            document.getElementById('loadingSpinner').classList.remove('d-none');
+            document.getElementById('eventContent').classList.add('d-none');
+            document.getElementById('errorMessage').classList.add('d-none');
+        }
+
+        function hideLoading() {
+            document.getElementById('loadingSpinner').classList.add('d-none');
+        }
+
+        function showContent() {
+            document.getElementById('eventContent').classList.remove('d-none');
+        }
+
+        function showError() {
+            document.getElementById('errorMessage').classList.remove('d-none');
+            document.getElementById('loadingSpinner').classList.add('d-none');
+            document.getElementById('eventContent').classList.add('d-none');
+        }
+    </script>
+</body>
+</html>

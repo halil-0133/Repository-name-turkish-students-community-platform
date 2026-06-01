@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile - Turkish Students Community Platform</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/bettermode.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar navbar--bettermode">
+        <div class="nav-container">
+            <a href="/" class="site-title"><span class="site-logo-mark">PSN</span> Poland Student Network</a>
+            <button type="button" class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false">
+                <i class="fas fa-bars"></i>
+            </button>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="/" class="nav-link">Home</a></li>
+                <li><a href="/about" class="nav-link">About</a></li>
+                <li><a href="/events" class="nav-link">Events</a></li>
+                <li><a href="/create-event" class="nav-link">Create Event</a></li>
+                <li><a href="/profile" class="nav-link active">Profile</a></li>
+                <li><a href="/admin" class="nav-link">Admin</a></li>
+                <li><a href="/login" class="nav-link">Log in</a></li>
+                <li><a href="/register" class="btn btn-primary btn-nav-cta">Get started</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="container page-content">
+        <div id="loadingSpinner" class="text-center">
+            <div class="spinner"></div>
+            <p class="mt-2">Loading profile...</p>
+        </div>
+
+        <div id="profileContent" class="profile-layout d-none">
+            <div class="card profile-header-card">
+                <div class="profile-avatar" id="userAvatar"></div>
+                <div class="profile-info">
+                    <h1 id="userName"></h1>
+                    <ul class="profile-meta">
+                        <li><i class="fas fa-graduation-cap"></i> <span id="userUniversity"></span></li>
+                        <li><i class="fas fa-location-dot"></i> <span id="userCity"></span></li>
+                        <li><i class="fas fa-envelope"></i> <span id="userEmail"></span></li>
+                        <li><i class="fas fa-calendar"></i> Member since <span id="userJoinedDate"></span></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="profile-stats-row">
+                <div class="profile-stat-box">
+                    <span class="stat-number" id="createdEventsCount">0</span>
+                    <span class="stat-label">Events created</span>
+                </div>
+                <div class="profile-stat-box">
+                    <span class="stat-number" id="joinedEventsCount">0</span>
+                    <span class="stat-label">Events joined</span>
+                </div>
+                <div class="profile-stat-box">
+                    <span class="stat-number" id="totalParticipants">0</span>
+                    <span class="stat-label">Total participants</span>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="tabs">
+                    <button type="button" class="tab-btn active" data-tab="created">Events I created</button>
+                    <button type="button" class="tab-btn" data-tab="joined">Events I joined</button>
+                </div>
+                <div id="createdTab" class="tab-content active">
+                    <div id="createdEventsGrid" class="events-grid"></div>
+                    <div id="noCreatedEvents" class="empty-state d-none">
+                        <h3>No events created yet</h3>
+                        <p>Organize your first gathering for the community.</p>
+                        <a href="/create-event" class="btn btn-primary">Create event</a>
+                    </div>
+                </div>
+                <div id="joinedTab" class="tab-content">
+                    <div id="joinedEventsGrid" class="events-grid"></div>
+                    <div id="noJoinedEvents" class="empty-state d-none">
+                        <h3>No joined events yet</h3>
+                        <p>Browse upcoming events and join one that interests you.</p>
+                        <a href="/events" class="btn btn-primary">Browse events</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="errorMessage" class="empty-state d-none">
+            <h2>Profile could not be loaded</h2>
+            <p>Please sign in again or try later.</p>
+            <a href="/login" class="btn btn-primary">Sign in</a>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container footer-inner">
+            <p class="footer-copy">&copy; 2024 Turkish Students Community Platform</p>
+            <p class="footer-tagline">Built for the Turkish student community in Poland</p>
+        </div>
+    </footer>
+
+    <script src="../js/utils.js"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/events.js"></script>
+    <script src="../js/interactions.js"></script>
+    <script>
+        let currentUser = null;
+        let createdEvents = [];
+        let joinedEvents = [];
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (!Utils.isAuthenticated()) {
+                Utils.showAlert('You must log in to access this page', 'warning');
+                Utils.navigateTo('/login');
+                return;
+            }
+            await loadProfile();
+            setupTabs();
+        });
+
+        async function loadProfile() {
+            try {
+                showLoading();
+                currentUser = await auth.getUserProfile();
+                await Promise.all([loadCreatedEvents(), loadJoinedEvents()]);
+                renderProfile();
+                updateStats();
+                hideLoading();
+                showContent();
+            } catch (error) {
+                hideLoading();
+                showError();
+            }
+        }
+
+        async function loadCreatedEvents() {
+            try {
+                createdEvents = await Events.getUserCreatedEvents();
+            } catch (error) {
+                createdEvents = [];
+            }
+        }
+
+        async function loadJoinedEvents() {
+            try {
+                joinedEvents = await Events.getUserJoinedEvents();
+            } catch (error) {
+                joinedEvents = [];
+            }
+        }
+
+        function renderProfile() {
+            if (!currentUser) return;
+            document.getElementById('userName').textContent = currentUser.name;
+            document.getElementById('userUniversity').textContent = currentUser.university;
+            document.getElementById('userCity').textContent = currentUser.city;
+            document.getElementById('userEmail').textContent = currentUser.email;
+            document.getElementById('userJoinedDate').textContent = Utils.formatDate(currentUser.createdAt);
+            document.getElementById('userAvatar').textContent = currentUser.name.charAt(0).toUpperCase();
+        }
+
+        function updateStats() {
+            document.getElementById('createdEventsCount').textContent = createdEvents.length;
+            document.getElementById('joinedEventsCount').textContent = joinedEvents.length;
+            const totalParticipants = createdEvents.reduce((total, event) => total + (event.participantCount || 0), 0);
+            document.getElementById('totalParticipants').textContent = totalParticipants;
+        }
+
+        function setupTabs() {
+            const tabButtons = document.querySelectorAll('.tab-btn');
+            tabButtons.forEach((button) => {
+                button.addEventListener('click', () => {
+                    const tabName = button.dataset.tab;
+                    tabButtons.forEach((btn) => btn.classList.remove('active'));
+                    button.classList.add('active');
+                    document.querySelectorAll('.tab-content').forEach((c) => c.classList.remove('active'));
+                    document.getElementById(`${tabName}Tab`).classList.add('active');
+                    if (tabName === 'created') renderCreatedEvents();
+                    else renderJoinedEvents();
+                });
+            });
+            renderCreatedEvents();
+        }
+
+        function createEventCard(event) {
+            const isPast = new Date(event.date) <= new Date();
+            return `
+                <div class="event-card" data-event-id="${event._id}">
+                    <div class="card-header">
+                        <div class="d-flex justify-between align-center">
+                            <span class="event-category ${Utils.getCategoryClass(event.category)}">${Utils.getCategoryDisplayName(event.category)}</span>
+                            <span class="event-date">${Utils.formatDate(event.date)}</span>
+                        </div>
+                        <h3 class="event-title">${event.title}</h3>
+                    </div>
+                    <div class="card-body">
+                        <p class="event-description">${Utils.truncateText(event.description, 150)}</p>
+                        <div class="event-meta">
+                            <span><i class="fas fa-location-dot"></i> ${event.location.name}</span>
+                            <span><i class="fas fa-users"></i> ${event.participantCount}/${event.maxParticipants} participants</span>
+                        </div>
+                        <span class="event-status ${isPast ? 'past' : 'upcoming'}">${isPast ? 'Past' : 'Upcoming'}</span>
+                    </div>
+                    <div class="card-footer">
+                        <a href="/event/${event._id}" class="btn btn-outline btn-sm">View details</a>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderCreatedEvents() {
+            const grid = document.getElementById('createdEventsGrid');
+            const empty = document.getElementById('noCreatedEvents');
+            if (createdEvents.length === 0) {
+                grid.innerHTML = '';
+                grid.classList.add('d-none');
+                empty.classList.remove('d-none');
+                return;
+            }
+            empty.classList.add('d-none');
+            grid.classList.remove('d-none');
+            grid.innerHTML = createdEvents.map(createEventCard).join('');
+        }
+
+        function renderJoinedEvents() {
+            const grid = document.getElementById('joinedEventsGrid');
+            const empty = document.getElementById('noJoinedEvents');
+            if (joinedEvents.length === 0) {
+                grid.innerHTML = '';
+                grid.classList.add('d-none');
+                empty.classList.remove('d-none');
+                return;
+            }
+            empty.classList.add('d-none');
+            grid.classList.remove('d-none');
+            grid.innerHTML = joinedEvents.map(createEventCard).join('');
+        }
+
+        function showLoading() {
+            document.getElementById('loadingSpinner').classList.remove('d-none');
+            document.getElementById('profileContent').classList.add('d-none');
+            document.getElementById('errorMessage').classList.add('d-none');
+        }
+
+        function hideLoading() {
+            document.getElementById('loadingSpinner').classList.add('d-none');
+        }
+
+        function showContent() {
+            document.getElementById('profileContent').classList.remove('d-none');
+        }
+
+        function showError() {
+            document.getElementById('errorMessage').classList.remove('d-none');
+            document.getElementById('loadingSpinner').classList.add('d-none');
+            document.getElementById('profileContent').classList.add('d-none');
+        }
+    </script>
+</body>
+</html>

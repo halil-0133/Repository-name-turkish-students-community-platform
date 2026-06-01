@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Event - Turkish Students Community Platform</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/bettermode.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</head>
+<body>
+    <nav class="navbar navbar--bettermode">
+        <div class="nav-container">
+            <a href="/" class="site-title"><span class="site-logo-mark">PSN</span> Poland Student Network</a>
+            <button type="button" class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false">
+                <i class="fas fa-bars"></i>
+            </button>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="/" class="nav-link">Home</a></li>
+                <li><a href="/about" class="nav-link">About</a></li>
+                <li><a href="/events" class="nav-link">Events</a></li>
+                <li><a href="/create-event" class="nav-link active">Create Event</a></li>
+                <li><a href="/profile" class="nav-link">Profile</a></li>
+                <li><a href="/admin" class="nav-link">Admin</a></li>
+                <li><a href="/login" class="nav-link">Log in</a></li>
+                <li><a href="/register" class="btn btn-primary btn-nav-cta">Get started</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <section class="page-hero page-hero--bm">
+        <div class="container page-hero__inner">
+            <h1>Create new event</h1>
+            <p>Organize a gathering for Turkish students in your city.</p>
+        </div>
+    </section>
+
+    <main class="container page-content">
+        <div class="form-container form-container--wide" style="max-width: 720px; margin: 0 auto;">
+            <form id="createEventForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="title" class="form-label">Event title</label>
+                        <input type="text" id="title" name="title" class="form-input" placeholder="Event title" required minlength="3" maxlength="100">
+                    </div>
+                    <div class="form-group">
+                        <label for="category" class="form-label">Category</label>
+                        <select id="category" name="category" class="form-select" required>
+                            <option value="">Select category</option>
+                            <option value="Social">Social</option>
+                            <option value="Education">Education</option>
+                            <option value="Sports">Sports</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="description" class="form-label">Description</label>
+                    <textarea id="description" name="description" class="form-textarea" placeholder="Describe your event..." required minlength="10" maxlength="1000"></textarea>
+                    <small class="form-text">10–1000 characters</small>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="date" class="form-label">Date and time</label>
+                        <input type="datetime-local" id="date" name="date" class="form-input" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="maxParticipants" class="form-label">Max participants</label>
+                        <input type="number" id="maxParticipants" name="maxParticipants" class="form-input" min="1" max="1000" value="50">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="locationName" class="form-label">Location name</label>
+                    <input type="text" id="locationName" name="locationName" class="form-input" placeholder="e.g. University library" required>
+                </div>
+                <div class="form-group">
+                    <label for="locationAddress" class="form-label">Address</label>
+                    <input type="text" id="locationAddress" name="locationAddress" class="form-input" placeholder="Full address" required>
+                </div>
+                <div class="form-group location-search-container">
+                    <label for="locationSearch" class="form-label">Search location</label>
+                    <input type="text" id="locationSearch" class="form-input" placeholder="Search on map...">
+                    <div id="searchResults" class="search-results d-none"></div>
+                    <div class="map-container mt-2" id="locationMap"></div>
+                    <small class="form-text">Click the map or search to set coordinates</small>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="latitude" class="form-label">Latitude</label>
+                        <input type="number" id="latitude" name="latitude" class="form-input" step="any" required readonly>
+                    </div>
+                    <div class="form-group">
+                        <label for="longitude" class="form-label">Longitude</label>
+                        <input type="number" id="longitude" name="longitude" class="form-input" step="any" required readonly>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <button type="submit" class="btn btn-primary w-full">Create event</button>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container footer-inner">
+            <p class="footer-copy">&copy; 2024 Turkish Students Community Platform</p>
+        </div>
+    </footer>
+
+    <script src="../js/utils.js"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/maps.js"></script>
+    <script src="../js/events.js"></script>
+    <script src="../js/interactions.js"></script>
+    <script>
+        window.eventsInstance = new Events();
+
+        document.addEventListener('DOMContentLoaded', () => {
+            if (!Utils.isAuthenticated()) {
+                Utils.showAlert('You must log in to create an event', 'warning');
+                Utils.navigateTo('/login');
+                return;
+            }
+
+            window.mapsInstance = new Maps();
+            window.mapsInstance.initMap('locationMap', { zoom: 10 });
+
+            const searchInput = document.getElementById('locationSearch');
+            const searchResults = document.getElementById('searchResults');
+            let searchTimeout;
+
+            searchInput.addEventListener('input', (e) => {
+                clearTimeout(searchTimeout);
+                const query = e.target.value.trim();
+                if (query.length < 3) {
+                    searchResults.classList.add('d-none');
+                    return;
+                }
+                searchTimeout = setTimeout(async () => {
+                    try {
+                        const results = await window.mapsInstance.searchLocation(query);
+                        displaySearchResults(results);
+                    } catch (error) {
+                        console.error(error);
+                    }
+                }, 500);
+            });
+
+            function displaySearchResults(results) {
+                if (!results || !results.length) {
+                    searchResults.classList.add('d-none');
+                    return;
+                }
+                searchResults.innerHTML = results.map((r) => `
+                    <div class="search-result-item" data-lat="${r.lat}" data-lon="${r.lon}">${r.display_name}</div>
+                `).join('');
+                searchResults.classList.remove('d-none');
+                searchResults.querySelectorAll('.search-result-item').forEach((item) => {
+                    item.addEventListener('click', () => {
+                        selectLocation(parseFloat(item.dataset.lat), parseFloat(item.dataset.lon), item.textContent);
+                        searchResults.classList.add('d-none');
+                        searchInput.value = item.textContent;
+                    });
+                });
+            }
+
+            function selectLocation(lat, lng, address) {
+                document.getElementById('latitude').value = lat.toFixed(6);
+                document.getElementById('longitude').value = lng.toFixed(6);
+                if (address) document.getElementById('locationAddress').value = address;
+                window.mapsInstance.clearMarkers();
+                window.mapsInstance.addMarker(lat, lng, 'Selected location');
+                window.mapsInstance.setCenter(lat, lng, 15);
+            }
+
+            window.mapsInstance.addMapClickHandler((lat, lng) => {
+                window.mapsInstance.getAddressFromCoords(lat, lng).then((data) => {
+                    selectLocation(lat, lng, data?.display_name);
+                    if (data?.display_name) searchInput.value = data.display_name;
+                });
+            });
+
+            document.addEventListener('click', (e) => {
+                if (!searchResults.contains(e.target) && e.target !== searchInput) {
+                    searchResults.classList.add('d-none');
+                }
+            });
+
+            document.getElementById('createEventForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const submitBtn = e.target.querySelector('button[type="submit"]');
+                const originalText = submitBtn.textContent;
+                try {
+                    Utils.showLoading(submitBtn);
+                    Utils.clearFormErrors();
+                    const formData = new FormData(e.target);
+                    const errors = validateForm(formData);
+                    if (!errors.isValid) {
+                        Utils.showFormErrors(errors.errors);
+                        throw new Error('Please fix the form errors');
+                    }
+                    const eventData = {
+                        title: formData.get('title').trim(),
+                        description: formData.get('description').trim(),
+                        category: formData.get('category'),
+                        date: formData.get('date'),
+                        maxParticipants: parseInt(formData.get('maxParticipants'), 10),
+                        location: {
+                            name: formData.get('locationName').trim(),
+                            address: formData.get('locationAddress').trim(),
+                            coordinates: {
+                                lat: parseFloat(formData.get('latitude')),
+                                lng: parseFloat(formData.get('longitude'))
+                            }
+                        }
+                    };
+                    await window.eventsInstance.createEvent(eventData);
+                } catch (error) {
+                    if (error.message !== 'Please fix the form errors') {
+                        Utils.showAlert(error.message || 'Error creating event', 'error');
+                    }
+                } finally {
+                    Utils.hideLoading(submitBtn, originalText);
+                }
+            });
+        });
+
+        function validateForm(formData) {
+            const errors = {};
+            if (!formData.get('title').trim() || formData.get('title').trim().length < 3) errors.title = 'Title must be at least 3 characters';
+            if (!formData.get('description').trim() || formData.get('description').trim().length < 10) errors.description = 'Description must be at least 10 characters';
+            if (!formData.get('category')) errors.category = 'Select a category';
+            const date = formData.get('date');
+            if (!date) errors.date = 'Select a date';
+            else if (new Date(date) <= new Date()) errors.date = 'Date must be in the future';
+            if (!formData.get('locationName').trim()) errors.locationName = 'Location name is required';
+            if (!formData.get('locationAddress').trim()) errors.locationAddress = 'Address is required';
+            if (!formData.get('latitude') || !formData.get('longitude')) errors.latitude = 'Select a location on the map';
+            return { isValid: Object.keys(errors).length === 0, errors };
+        }
+    </script>
+</body>
+</html>

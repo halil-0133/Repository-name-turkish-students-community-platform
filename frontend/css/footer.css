@@ -1,0 +1,37 @@
+.site-footer {
+    text-align: center;
+    padding: var(--space-8, 2rem) 0;
+    background: var(--text, #0f172a);
+    margin-top: auto;
+}
+
+.site-footer .container {
+    position: relative;
+    z-index: 1;
+}
+
+.site-footer .flags-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: var(--space-5, 1.25rem);
+    margin-bottom: var(--space-4, 1rem);
+}
+
+.site-footer .flag-image {
+    height: 28px;
+    width: auto;
+    border-radius: 4px;
+}
+
+.site-footer .copyright {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #f1f5f9;
+    margin-bottom: 0.5rem;
+}
+
+.site-footer .tagline {
+    color: #94a3b8;
+    font-size: 0.8125rem;
+}

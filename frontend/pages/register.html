@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - Turkish Students Community Platform</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/bettermode.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar navbar--bettermode">
+        <div class="nav-container">
+            <a href="/" class="site-title"><span class="site-logo-mark">PSN</span> Poland Student Network</a>
+            <button type="button" class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false">
+                <i class="fas fa-bars"></i>
+            </button>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="/" class="nav-link">Home</a></li>
+                <li><a href="/about" class="nav-link">About</a></li>
+                <li><a href="/events" class="nav-link">Events</a></li>
+                <li><a href="/admin" class="nav-link">Admin</a></li>
+                <li><a href="/login" class="nav-link">Log in</a></li>
+                <li><a href="/register" class="nav-link active">Register</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="auth-page">
+        <div class="form-container form-container--wide">
+            <div class="form-header">
+                <h1>Create account</h1>
+                <p>Join the Turkish student community in Poland.</p>
+            </div>
+            <form id="registerForm">
+                <div class="form-group">
+                    <label for="name" class="form-label">Full name</label>
+                    <input type="text" id="name" name="name" class="form-input" placeholder="Your full name" required minlength="2" maxlength="50">
+                </div>
+                <div class="form-group">
+                    <label for="email" class="form-label">Email address</label>
+                    <input type="email" id="email" name="email" class="form-input" placeholder="you@university.edu" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="university" class="form-label">University</label>
+                        <select id="university" name="university" class="form-select" required>
+                            <option value="">Select university</option>
+                            <option value="University of Warsaw">University of Warsaw</option>
+                            <option value="Jagiellonian University">Jagiellonian University</option>
+                            <option value="Warsaw University of Technology">Warsaw University of Technology</option>
+                            <option value="AGH University of Science and Technology">AGH University of Science and Technology</option>
+                            <option value="Wrocław University of Science and Technology">Wrocław University of Science and Technology</option>
+                            <option value="Poznań University of Technology">Poznań University of Technology</option>
+                            <option value="Gdańsk University of Technology">Gdańsk University of Technology</option>
+                            <option value="Lodz University of Technology">Lodz University of Technology</option>
+                            <option value="Silesian University of Technology">Silesian University of Technology</option>
+                            <option value="Cracow University of Technology">Cracow University of Technology</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="city" class="form-label">City</label>
+                        <select id="city" name="city" class="form-select" required>
+                            <option value="">Select city</option>
+                            <option value="Warsaw">Warsaw</option>
+                            <option value="Krakow">Krakow</option>
+                            <option value="Wroclaw">Wroclaw</option>
+                            <option value="Poznan">Poznan</option>
+                            <option value="Gdansk">Gdansk</option>
+                            <option value="Lodz">Lodz</option>
+                            <option value="Katowice">Katowice</option>
+                            <option value="Lublin">Lublin</option>
+                            <option value="Bialystok">Bialystok</option>
+                            <option value="Szczecin">Szczecin</option>
+                            <option value="Bydgoszcz">Bydgoszcz</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="password" class="form-label">Password</label>
+                        <input type="password" id="password" name="password" class="form-input" placeholder="At least 6 characters" required minlength="6">
+                        <small class="form-text">Minimum 6 characters</small>
+                    </div>
+                    <div class="form-group">
+                        <label for="confirmPassword" class="form-label">Confirm password</label>
+                        <input type="password" id="confirmPassword" name="confirmPassword" class="form-input" placeholder="Repeat password" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <button type="submit" class="btn btn-primary w-full">Create account</button>
+                </div>
+                <div class="form-footer">
+                    <p>Already registered? <a href="/login">Sign in</a></p>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container footer-inner">
+            <p class="footer-copy">&copy; 2024 Turkish Students Community Platform</p>
+            <p class="footer-tagline">Built for the Turkish student community in Poland</p>
+        </div>
+    </footer>
+
+    <script src="../js/utils.js"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/interactions.js"></script>
+</body>
+</html>

@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Poland Student Network - Turkish Students Community</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/bettermode.css">
+    <link rel="stylesheet" href="../css/maps.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</head>
+<body data-page="home">
+    <nav class="navbar navbar--bettermode">
+        <div class="nav-container">
+            <a href="/" class="site-title"><span class="site-logo-mark">PSN</span> Poland Student Network</a>
+            <button type="button" class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false">
+                <i class="fas fa-bars"></i>
+            </button>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="/" class="nav-link active">Home</a></li>
+                <li><a href="/about" class="nav-link">About</a></li>
+                <li><a href="/events" class="nav-link">Events</a></li>
+                <li><a href="/create-event" class="nav-link">Create Event</a></li>
+                <li><a href="/profile" class="nav-link">Profile</a></li>
+                <li><a href="/admin" class="nav-link">Admin</a></li>
+                <li><a href="/login" class="nav-link">Log in</a></li>
+                <li><a href="/register" class="btn btn-primary btn-nav-cta">Get started</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main>
+        <section class="hero hero--home hero--bettermode">
+            <div class="container hero__grid">
+                <div class="hero__content scroll-animate">
+                    <span class="eyebrow">Community platform</span>
+                    <span class="hero__badge"><i class="fas fa-star"></i> Turkish Students in Poland</span>
+                    <h1>Build a community your students love</h1>
+                    <p>Connect, discover events, and grow together with Turkish students studying across Poland — one modern platform for your entire network.</p>
+                    <div class="hero__actions">
+                        <a href="/register" class="btn btn-primary btn-lg">Join now</a>
+                        <a href="/about" class="btn btn-outline btn-lg">Learn more</a>
+                    </div>
+                </div>
+                <div class="hero-collage scroll-animate" id="heroGallery">
+                    <div class="hero-collage__glow" aria-hidden="true"></div>
+                    <div class="hero-collage__stage" id="heroCollageStage">
+                        <button type="button" class="hero-collage__photo hero-collage__photo--1" data-depth="12" aria-label="View photo: Study group">
+                            <span class="hero-collage__motion"><img src="https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=600&h=600&fit=crop" alt="Study group on campus" loading="eager" decoding="async"></span>
+                        </button>
+                        <button type="button" class="hero-collage__photo hero-collage__photo--2" data-depth="18" aria-label="View photo: Collaborating students">
+                            <span class="hero-collage__motion"><img src="https://images.unsplash.com/photo-1523580494863-6f3031224c94?w=500&h=500&fit=crop" alt="Students collaborating" loading="eager" decoding="async"></span>
+                        </button>
+                        <button type="button" class="hero-collage__photo hero-collage__photo--3" data-depth="8" aria-label="View photo: Campus life">
+                            <span class="hero-collage__motion"><img src="https://images.unsplash.com/photo-1527269534026-c86f4009eace?w=500&h=500&fit=crop" alt="Campus life" loading="eager" decoding="async"></span>
+                        </button>
+                        <button type="button" class="hero-collage__photo hero-collage__photo--4" data-depth="14" aria-label="View photo: University library">
+                            <span class="hero-collage__motion"><img src="https://images.unsplash.com/photo-1541339907198-e08756dedf3f?w=500&h=500&fit=crop" alt="University library" loading="eager" decoding="async"></span>
+                        </button>
+                        <button type="button" class="hero-collage__photo hero-collage__photo--5" data-depth="10" aria-label="View photo: Team project">
+                            <span class="hero-collage__motion"><img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=500&h=500&fit=crop" alt="Team project meeting" loading="eager" decoding="async"></span>
+                        </button>
+                        <button type="button" class="hero-collage__photo hero-collage__photo--6" data-depth="16" aria-label="View photo: Lecture hall">
+                            <span class="hero-collage__motion"><img src="https://images.unsplash.com/photo-1524178232363-1fb2b075b655?w=500&h=500&fit=crop" alt="Students in lecture hall" loading="eager" decoding="async"></span>
+                        </button>
+                        <button type="button" class="hero-collage__photo hero-collage__photo--7" data-depth="6" aria-label="View photo: Team meeting">
+                            <span class="hero-collage__motion"><img src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=500&h=500&fit=crop" alt="Team meeting at university" loading="eager" decoding="async"></span>
+                        </button>
+                        <button type="button" class="hero-collage__photo hero-collage__photo--8" data-depth="20" aria-label="View photo: Friends on campus">
+                            <span class="hero-collage__motion"><img src="https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=500&h=500&fit=crop" alt="Friends on campus" loading="eager" decoding="async"></span>
+                        </button>
+                    </div>
+                    <span class="hero-collage__badge"><i class="fas fa-camera"></i> Community moments</span>
+                    <p class="hero-collage__hint">Hover to explore · Click any photo to enlarge</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="trust-bar" aria-label="Community reach">
+            <div class="container trust-bar__inner">
+                <span class="trust-bar__label">Active across major student cities in Poland</span>
+                <div class="trust-bar__pills">
+                    <span class="trust-pill">Warsaw</span>
+                    <span class="trust-pill">Kraków</span>
+                    <span class="trust-pill">Wrocław</span>
+                    <span class="trust-pill">Poznań</span>
+                    <span class="trust-pill">Gdańsk</span>
+                    <span class="trust-pill">Łódź</span>
+                </div>
+            </div>
+        </section>
+
+        <div id="imageModal" class="image-modal" role="dialog" aria-label="Photo preview">
+            <div class="image-modal__content">
+                <button type="button" id="closeModal" class="image-modal__close" aria-label="Close">&times;</button>
+                <img id="modalImage" src="" alt="">
+            </div>
+        </div>
+
+        <section class="section section--subtle section--mesh">
+            <div class="container">
+                <div class="section-header scroll-animate">
+                    <span class="eyebrow">Platform features</span>
+                    <h2>Everything you need in one place</h2>
+                    <p>Modern tools that make building, joining, and measuring community engagement simple.</p>
+                </div>
+                <div class="features-grid">
+                    <article class="feature-card feature-card--rich scroll-animate">
+                        <div class="feature-card__icon"><i class="fas fa-users"></i></div>
+                        <h3>Student Network</h3>
+                        <p>Meet Turkish students in your city, find study partners, and join interest groups.</p>
+                        <a href="/student-network" class="feature-card__link">Explore network <i class="fas fa-arrow-right"></i></a>
+                    </article>
+                    <article class="feature-card feature-card--rich scroll-animate">
+                        <div class="feature-card__icon"><i class="fas fa-calendar-alt"></i></div>
+                        <h3>Events &amp; Activities</h3>
+                        <p>Discover social, academic, and cultural events organized by the community.</p>
+                        <a href="/events" class="feature-card__link">Browse events <i class="fas fa-arrow-right"></i></a>
+                    </article>
+                    <article class="feature-card feature-card--rich scroll-animate">
+                        <div class="feature-card__icon"><i class="fas fa-graduation-cap"></i></div>
+                        <h3>Academic Support</h3>
+                        <p>Access study resources, tutoring, and mentorship from experienced students.</p>
+                        <a href="/academic-support" class="feature-card__link">Get support <i class="fas fa-arrow-right"></i></a>
+                    </article>
+                    <article class="feature-card feature-card--rich scroll-animate">
+                        <div class="feature-card__icon"><i class="fas fa-lightbulb"></i></div>
+                        <h3>Innovation</h3>
+                        <p>Join workshops, tech projects, and startup programs with peers.</p>
+                        <a href="/innovation" class="feature-card__link">See programs <i class="fas fa-arrow-right"></i></a>
+                    </article>
+                    <article class="feature-card feature-card--rich scroll-animate">
+                        <div class="feature-card__icon"><i class="fas fa-language"></i></div>
+                        <h3>Language Exchange</h3>
+                        <p>Practice Turkish and Polish with partners through structured meetups.</p>
+                        <a href="/student-network" class="feature-card__link">Find partners <i class="fas fa-arrow-right"></i></a>
+                    </article>
+                    <article class="feature-card feature-card--rich scroll-animate">
+                        <div class="feature-card__icon"><i class="fas fa-map-marker-alt"></i></div>
+                        <h3>City Guides</h3>
+                        <p>Explore student-friendly places and tips for living in Polish cities.</p>
+                        <a href="/maps" class="feature-card__link">Open maps <i class="fas fa-arrow-right"></i></a>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="container">
+                <div class="section-header scroll-animate">
+                    <span class="eyebrow">Highlights</span>
+                    <h2>Designed for student life abroad</h2>
+                    <p>Explore resources built for international students in Poland.</p>
+                </div>
+                <div class="spotlight-grid">
+                    <article class="spotlight-card scroll-animate">
+                        <div class="spotlight-card__image">
+                            <img src="https://images.unsplash.com/photo-1519677100203-a0e668c92439?w=600&h=320&fit=crop" alt="City view in Poland">
+                        </div>
+                        <div class="spotlight-card__body">
+                            <div class="spotlight-card__icon"><i class="fas fa-map-marker-alt"></i></div>
+                            <h3>City guides</h3>
+                            <p>Student-friendly places, transport tips, and local recommendations.</p>
+                            <a href="/maps" class="feature-card__link">Explore maps <i class="fas fa-arrow-right"></i></a>
+                        </div>
+                    </article>
+                    <article class="spotlight-card scroll-animate">
+                        <div class="spotlight-card__image">
+                            <img src="https://images.unsplash.com/photo-1515187029135-18ee286d815b?w=600&h=320&fit=crop" alt="Students in discussion">
+                        </div>
+                        <div class="spotlight-card__body">
+                            <div class="spotlight-card__icon"><i class="fas fa-comments"></i></div>
+                            <h3>Community forum</h3>
+                            <p>Share experiences, ask questions, and get support from peers.</p>
+                            <a href="/student-network" class="feature-card__link">Join discussions <i class="fas fa-arrow-right"></i></a>
+                        </div>
+                    </article>
+                    <article class="spotlight-card scroll-animate">
+                        <div class="spotlight-card__image">
+                            <img src="https://images.unsplash.com/photo-1529470839332-78ad660a6a82?w=600&h=320&fit=crop" alt="Student success">
+                        </div>
+                        <div class="spotlight-card__body">
+                            <div class="spotlight-card__icon"><i class="fas fa-star"></i></div>
+                            <h3>Featured students</h3>
+                            <p>Meet inspiring members and their achievements across universities.</p>
+                            <a href="/about" class="feature-card__link">Meet the team <i class="fas fa-arrow-right"></i></a>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section class="section section--subtle">
+            <div class="container">
+                <div class="search-filter search-filter--elevated scroll-animate">
+                    <form id="searchForm">
+                        <div class="form-group">
+                            <label for="searchInput" class="form-label">Search events</label>
+                            <input type="text" id="searchInput" class="form-input" placeholder="Title or description...">
+                        </div>
+                        <div class="form-group">
+                            <label for="categoryFilter" class="form-label">Category</label>
+                            <select id="categoryFilter" class="form-select">
+                                <option value="">All categories</option>
+                                <option value="Social">Social</option>
+                                <option value="Education">Education</option>
+                                <option value="Sports">Sports</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-search"></i> Search
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="section-header scroll-animate">
+                    <span class="eyebrow">Events</span>
+                    <h2>Upcoming gatherings</h2>
+                    <p>Join events organized by students across Poland.</p>
+                </div>
+
+                <div id="loadingSpinner" class="text-center d-none">
+                    <div class="spinner"></div>
+                    <p class="mt-2">Loading events...</p>
+                </div>
+
+                <div id="noEventsMessage" class="empty-state d-none">
+                    <h3>No events found</h3>
+                    <p>Try adjusting your search or create a new event.</p>
+                    <a href="/create-event" class="btn btn-primary">Create event</a>
+                </div>
+
+                <div class="events-grid" id="eventsGrid"></div>
+            </div>
+        </section>
+
+        <section class="section home-map-section">
+            <div class="container">
+                <div class="section-header scroll-animate">
+                    <h2>Event locations</h2>
+                    <p>Find events near you on the interactive map.</p>
+                </div>
+                <div class="map-container map-container--home">
+                    <div id="eventsMap"></div>
+                </div>
+                <div class="map-controls">
+                    <button type="button" id="mapLocateBtn" class="btn btn-primary">
+                        <i class="fas fa-location-arrow"></i> Find my location
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <section class="section section--subtle home-stats">
+            <div class="container">
+                <div class="stats-grid">
+                    <div class="stat-card stat-card--rich scroll-animate">
+                        <div class="stat-card__icon"><i class="fas fa-user-friends"></i></div>
+                        <p class="stat-number" data-target="500">0</p>
+                        <p class="stat-label">Active members</p>
+                    </div>
+                    <div class="stat-card stat-card--rich scroll-animate">
+                        <div class="stat-card__icon"><i class="fas fa-calendar-check"></i></div>
+                        <p class="stat-number" data-target="50">0</p>
+                        <p class="stat-label">Events this month</p>
+                    </div>
+                    <div class="stat-card stat-card--rich scroll-animate">
+                        <div class="stat-card__icon"><i class="fas fa-city"></i></div>
+                        <p class="stat-number" data-target="15">0</p>
+                        <p class="stat-label">Cities covered</p>
+                    </div>
+                    <div class="stat-card stat-card--rich scroll-animate">
+                        <div class="stat-card__icon"><i class="fas fa-heart"></i></div>
+                        <p class="stat-number" data-target="1000">0</p>
+                        <p class="stat-label">Student connections</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="container">
+                <div class="cta-banner cta-banner--accent scroll-animate">
+                    <span class="eyebrow" style="color:#a5b4fc;">Join today</span>
+                    <h2>Ready to launch your student community?</h2>
+                    <p>Start connecting with Turkish students across Poland today — no complexity, just real engagement.</p>
+                    <div class="cta-banner__actions">
+                        <a href="/register" class="btn btn-primary btn-lg">Get started now</a>
+                        <a href="/events" class="btn btn-outline btn-lg">View all events</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div class="fab-menu">
+        <button type="button" id="extraMenuBtn" class="btn btn-primary fab-menu__toggle" aria-expanded="false">
+            <i class="fas fa-th-large"></i> More features
+        </button>
+        <div id="extraMenu" class="fab-menu__panel">
+            <a href="/maps" class="btn btn-outline">Maps</a>
+            <a href="/student-network" class="btn btn-outline">Student network</a>
+            <a href="/academic-support" class="btn btn-outline">Academic support</a>
+            <a href="/innovation" class="btn btn-outline">Innovation</a>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="container footer-inner">
+            <div class="footer-flags">
+                <img src="https://flagcdn.com/w80/tr.png" alt="Turkey flag" height="28">
+                <img src="https://flagcdn.com/w80/pl.png" alt="Poland flag" height="28">
+            </div>
+            <p class="footer-copy">&copy; 2024 International Student Network Poland. All rights reserved.</p>
+            <p class="footer-tagline">Building bridges between cultures</p>
+        </div>
+    </footer>
+
+    <script src="../js/utils.js"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/maps.js"></script>
+    <script src="../js/events.js"></script>
+    <script src="../js/home.js"></script>
+    <script src="../js/components/extraMenu.js"></script>
+    <script src="../js/interactions.js"></script>
+</body>
+</html>

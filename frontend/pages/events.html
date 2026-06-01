@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Events - Turkish Students Community Platform</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/bettermode.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar navbar--bettermode">
+        <div class="nav-container">
+            <a href="/" class="site-title"><span class="site-logo-mark">PSN</span> Poland Student Network</a>
+            <button type="button" class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false">
+                <i class="fas fa-bars"></i>
+            </button>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="/" class="nav-link">Home</a></li>
+                <li><a href="/about" class="nav-link">About</a></li>
+                <li><a href="/events" class="nav-link active">Events</a></li>
+                <li><a href="/create-event" class="nav-link">Create Event</a></li>
+                <li><a href="/profile" class="nav-link">Profile</a></li>
+                <li><a href="/admin" class="nav-link">Admin</a></li>
+                <li><a href="/login" class="nav-link">Log in</a></li>
+                <li><a href="/register" class="btn btn-primary btn-nav-cta">Get started</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <section class="page-hero page-hero--bm">
+        <div class="container page-hero__inner">
+            <h1>Events &amp; activities</h1>
+            <p>Browse, filter, and join events organized by Turkish students across Poland.</p>
+        </div>
+    </section>
+
+    <main class="container page-content">
+        <div class="d-flex justify-between align-center mb-4" style="flex-wrap: wrap; gap: 1rem;">
+            <p class="mb-0"><strong id="eventsCount">0</strong> events found</p>
+            <a href="/create-event" class="btn btn-primary"><i class="fas fa-plus"></i> Create event</a>
+        </div>
+
+        <div class="search-filter">
+            <form id="searchForm">
+                <div class="form-group">
+                    <label for="searchInput" class="form-label">Search</label>
+                    <input type="text" id="searchInput" class="form-input" placeholder="Title or description...">
+                </div>
+                <div class="form-group">
+                    <label for="categoryFilter" class="form-label">Category</label>
+                    <select id="categoryFilter" class="form-select">
+                        <option value="">All categories</option>
+                        <option value="Social">Social</option>
+                        <option value="Education">Education</option>
+                        <option value="Sports">Sports</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="sortFilter" class="form-label">Sort by</label>
+                    <select id="sortFilter" class="form-select">
+                        <option value="date">Date</option>
+                        <option value="title">Title</option>
+                    </select>
+                </div>
+            </form>
+        </div>
+
+        <div id="loadingSpinner" class="text-center">
+            <div class="spinner"></div>
+            <p class="mt-2">Loading events...</p>
+        </div>
+
+        <div id="noEventsMessage" class="empty-state d-none">
+            <h3>No events match your filters</h3>
+            <p>Try a different search or be the first to create an event.</p>
+            <a href="/create-event" class="btn btn-primary">Create event</a>
+        </div>
+
+        <div class="events-grid d-none" id="eventsGrid"></div>
+
+        <div class="cta-banner mt-3">
+            <h2>Want to host an event?</h2>
+            <p>Share meetups, workshops, or cultural gatherings with the community.</p>
+            <div class="cta-banner__actions">
+                <a href="/create-event" class="btn btn-primary">Organize an event</a>
+                <a href="/register" class="btn btn-outline">Register first</a>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container footer-inner">
+            <div class="footer-flags">
+                <img src="https://flagcdn.com/w80/tr.png" alt="Turkey flag" height="28">
+                <img src="https://flagcdn.com/w80/pl.png" alt="Poland flag" height="28">
+            </div>
+            <p class="footer-copy">&copy; 2024 Turkish Students Community Platform</p>
+            <p class="footer-tagline">Connecting Turkish students across Poland</p>
+        </div>
+    </footer>
+
+    <script src="../js/utils.js"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/events.js"></script>
+    <script src="../js/interactions.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            window.eventsInstance = new Events();
+
+            const reload = () => window.eventsInstance.loadEvents();
+            const debounced = Utils.debounce(reload, 300);
+
+            document.getElementById('searchInput').addEventListener('input', debounced);
+            document.getElementById('categoryFilter').addEventListener('change', reload);
+            document.getElementById('sortFilter').addEventListener('change', reload);
+            document.getElementById('searchForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                reload();
+            });
+
+            await reload();
+        });
+    </script>
+</body>
+</html>
